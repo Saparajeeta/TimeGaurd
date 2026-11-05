@@ -1,0 +1,2311 @@
+{
+  "components": {
+    "schemas": {
+      "ActionType": {
+        "enum": [
+          "ADD_MISSING_PUNCH",
+          "ADJUST_PUNCH",
+          "INSERT_BREAK",
+          "REQUEST_EMPLOYEE_CLARIFICATION",
+          "FLAG_FOR_MANAGER",
+          "NO_CHANGE"
+        ],
+        "title": "ActionType",
+        "type": "string"
+      },
+      "AddMissingPunchParams": {
+        "additionalProperties": false,
+        "properties": {
+          "proposed_timestamp": {
+            "description": "ISO-8601 timestamp for the missing punch",
+            "title": "Proposed Timestamp",
+            "type": "string"
+          },
+          "punch_type": {
+            "$ref": "#/components/schemas/PunchType"
+          }
+        },
+        "required": [
+          "punch_type",
+          "proposed_timestamp"
+        ],
+        "title": "AddMissingPunchParams",
+        "type": "object"
+      },
+      "AdjustPunchParams": {
+        "additionalProperties": false,
+        "properties": {
+          "mark_duplicate_superseded": {
+            "default": false,
+            "description": "Mark an accidental duplicate badge punch as superseded without deleting raw audit history",
+            "title": "Mark Duplicate Superseded",
+            "type": "boolean"
+          },
+          "new_timestamp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Adjusted ISO-8601 timestamp",
+            "title": "New Timestamp"
+          },
+          "target_punch_id": {
+            "minLength": 1,
+            "title": "Target Punch Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target_punch_id"
+        ],
+        "title": "AdjustPunchParams",
+        "type": "object"
+      },
+      "ApprovalRecordView": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "actor_role": {
+            "title": "Actor Role",
+            "type": "string"
+          },
+          "approval_id": {
+            "title": "Approval Id",
+            "type": "string"
+          },
+          "approval_step": {
+            "description": "1 for primary approval, 2 for second approval",
+            "title": "Approval Step",
+            "type": "integer"
+          },
+          "comment": {
+            "title": "Comment",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/DecisionType"
+          },
+          "exception_id": {
+            "title": "Exception Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_id",
+          "exception_id",
+          "actor_id",
+          "actor_role",
+          "decision",
+          "approval_step",
+          "comment",
+          "created_at"
+        ],
+        "title": "ApprovalRecordView",
+        "type": "object"
+      },
+      "AuditEntryView": {
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "title": "Actor",
+            "type": "string"
+          },
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          },
+          "hash": {
+            "title": "Hash",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          },
+          "prev_hash": {
+            "title": "Prev Hash",
+            "type": "string"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "ts": {
+            "title": "Ts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ts",
+          "trace_id",
+          "actor",
+          "event_type",
+          "payload",
+          "prev_hash",
+          "hash"
+        ],
+        "title": "AuditEntryView",
+        "type": "object"
+      },
+      "AuditListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEntryView"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entries",
+          "total"
+        ],
+        "title": "AuditListResponse",
+        "type": "object"
+      },
+      "AuditVerifyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "actual_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Hash"
+          },
+          "broken_at_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broken At Id"
+          },
+          "checked_entries": {
+            "title": "Checked Entries",
+            "type": "integer"
+          },
+          "expected_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Hash"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "valid": {
+            "title": "Valid",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "checked_entries",
+          "message"
+        ],
+        "title": "AuditVerifyResponse",
+        "type": "object"
+      },
+      "BadgeType": {
+        "enum": [
+          "AI",
+          "FALLBACK",
+          "ESCALATED",
+          "NEEDS_2ND_APPROVAL"
+        ],
+        "title": "BadgeType",
+        "type": "string"
+      },
+      "BulkDecisionItemResult": {
+        "additionalProperties": false,
+        "properties": {
+          "approved": {
+            "title": "Approved",
+            "type": "boolean"
+          },
+          "exception_id": {
+            "title": "Exception Id",
+            "type": "string"
+          },
+          "new_status": {
+            "$ref": "#/components/schemas/ExceptionStatus"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "exception_id",
+          "approved",
+          "reason",
+          "new_status"
+        ],
+        "title": "BulkDecisionItemResult",
+        "type": "object"
+      },
+      "BulkDecisionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "comment": {
+            "default": "Bulk manager approval of verified low-impact proposals",
+            "maxLength": 500,
+            "title": "Comment",
+            "type": "string"
+          },
+          "exception_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Exception Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "exception_ids"
+        ],
+        "title": "BulkDecisionRequest",
+        "type": "object"
+      },
+      "BulkDecisionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "approved_count": {
+            "title": "Approved Count",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/BulkDecisionItemResult"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "skipped_count": {
+            "title": "Skipped Count",
+            "type": "integer"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "results",
+          "approved_count",
+          "skipped_count",
+          "trace_id"
+        ],
+        "title": "BulkDecisionResponse",
+        "type": "object"
+      },
+      "DecisionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "comment": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Comment",
+            "type": "string"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/DecisionType"
+          },
+          "edited_proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Proposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Required when decision == EDIT; re-verified through V1-V8 before applying"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "DecisionRequest",
+        "type": "object"
+      },
+      "DecisionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "applied_to_timecard": {
+            "title": "Applied To Timecard",
+            "type": "boolean"
+          },
+          "approvals": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovalRecordView"
+            },
+            "title": "Approvals",
+            "type": "array"
+          },
+          "exception": {
+            "$ref": "#/components/schemas/ExceptionSummary"
+          },
+          "status_message": {
+            "title": "Status Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "exception",
+          "applied_to_timecard",
+          "status_message",
+          "approvals",
+          "trace_id"
+        ],
+        "title": "DecisionResponse",
+        "type": "object"
+      },
+      "DecisionType": {
+        "enum": [
+          "APPROVE",
+          "EDIT",
+          "REJECT"
+        ],
+        "title": "DecisionType",
+        "type": "string"
+      },
+      "EmployeeRecord": {
+        "additionalProperties": false,
+        "description": "Employee record in mock HCM store. Note: full_name is NEVER sent to the LLM.",
+        "properties": {
+          "department": {
+            "title": "Department",
+            "type": "string"
+          },
+          "employee_id": {
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "hourly_rate": {
+            "exclusiveMinimum": 0.0,
+            "title": "Hourly Rate",
+            "type": "number"
+          },
+          "role_title": {
+            "title": "Role Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "employee_id",
+          "full_name",
+          "department",
+          "role_title",
+          "hourly_rate"
+        ],
+        "title": "EmployeeRecord",
+        "type": "object"
+      },
+      "ExceptionDetailResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "approvals": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovalRecordView"
+            },
+            "title": "Approvals",
+            "type": "array"
+          },
+          "co_triggered_rules": {
+            "items": {
+              "$ref": "#/components/schemas/TriggeredRuleDetail"
+            },
+            "title": "Co Triggered Rules",
+            "type": "array"
+          },
+          "current_proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StoredProposalView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "day_punches": {
+            "items": {
+              "$ref": "#/components/schemas/PunchRecord"
+            },
+            "title": "Day Punches",
+            "type": "array"
+          },
+          "day_shifts": {
+            "items": {
+              "$ref": "#/components/schemas/ShiftRecord"
+            },
+            "title": "Day Shifts",
+            "type": "array"
+          },
+          "employee": {
+            "$ref": "#/components/schemas/EmployeeRecord"
+          },
+          "exception": {
+            "$ref": "#/components/schemas/ExceptionSummary"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "week_remaining_scheduled_hours": {
+            "title": "Week Remaining Scheduled Hours",
+            "type": "number"
+          },
+          "week_worked_hours_to_date": {
+            "title": "Week Worked Hours To Date",
+            "type": "number"
+          }
+        },
+        "required": [
+          "exception",
+          "employee",
+          "day_shifts",
+          "day_punches",
+          "co_triggered_rules",
+          "week_worked_hours_to_date",
+          "week_remaining_scheduled_hours",
+          "trace_id"
+        ],
+        "title": "ExceptionDetailResponse",
+        "type": "object"
+      },
+      "ExceptionListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExceptionSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "ExceptionListResponse",
+        "type": "object"
+      },
+      "ExceptionStatus": {
+        "enum": [
+          "OPEN",
+          "PROPOSED",
+          "PENDING_SECOND_APPROVAL",
+          "RESOLVED",
+          "ESCALATED",
+          "REJECTED"
+        ],
+        "title": "ExceptionStatus",
+        "type": "string"
+      },
+      "ExceptionSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "badges": {
+            "items": {
+              "$ref": "#/components/schemas/BadgeType"
+            },
+            "title": "Badges",
+            "type": "array"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "department": {
+            "title": "Department",
+            "type": "string"
+          },
+          "eligible_for_bulk_approve": {
+            "default": false,
+            "title": "Eligible For Bulk Approve",
+            "type": "boolean"
+          },
+          "employee_id": {
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "employee_name": {
+            "title": "Employee Name",
+            "type": "string"
+          },
+          "evidence_punch_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Punch Ids",
+            "type": "array"
+          },
+          "evidence_summary": {
+            "title": "Evidence Summary",
+            "type": "string"
+          },
+          "exception_id": {
+            "title": "Exception Id",
+            "type": "string"
+          },
+          "first_approved_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Approved By"
+          },
+          "pay_hours_delta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pay Hours Delta"
+          },
+          "payroll_cutoff_at": {
+            "title": "Payroll Cutoff At",
+            "type": "string"
+          },
+          "proposal_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Action"
+          },
+          "proposal_confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Confidence"
+          },
+          "requires_second_approver": {
+            "default": false,
+            "title": "Requires Second Approver",
+            "type": "boolean"
+          },
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "rule_name": {
+            "title": "Rule Name",
+            "type": "string"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ExceptionStatus"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "work_date": {
+            "title": "Work Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "exception_id",
+          "employee_id",
+          "employee_name",
+          "department",
+          "work_date",
+          "rule_id",
+          "rule_name",
+          "severity",
+          "status",
+          "payroll_cutoff_at",
+          "evidence_summary",
+          "evidence_punch_ids",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ExceptionSummary",
+        "type": "object"
+      },
+      "FlagForManagerParams": {
+        "additionalProperties": false,
+        "properties": {
+          "escalation_reason": {
+            "maxLength": 300,
+            "minLength": 5,
+            "title": "Escalation Reason",
+            "type": "string"
+          },
+          "recommended_review_focus": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Recommended Review Focus",
+            "type": "string"
+          }
+        },
+        "required": [
+          "escalation_reason",
+          "recommended_review_focus"
+        ],
+        "title": "FlagForManagerParams",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "InsertBreakParams": {
+        "additionalProperties": false,
+        "properties": {
+          "break_end": {
+            "description": "ISO-8601 meal break end timestamp",
+            "title": "Break End",
+            "type": "string"
+          },
+          "break_start": {
+            "description": "ISO-8601 meal break start timestamp",
+            "title": "Break Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "break_start",
+          "break_end"
+        ],
+        "title": "InsertBreakParams",
+        "type": "object"
+      },
+      "MetricsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "approvals_total": {
+            "title": "Approvals Total",
+            "type": "integer"
+          },
+          "audit_chain_length": {
+            "title": "Audit Chain Length",
+            "type": "integer"
+          },
+          "audit_chain_valid": {
+            "title": "Audit Chain Valid",
+            "type": "boolean"
+          },
+          "configured_model": {
+            "title": "Configured Model",
+            "type": "string"
+          },
+          "escaped_policy_violations": {
+            "title": "Escaped Policy Violations",
+            "type": "integer"
+          },
+          "exceptions_by_severity": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Exceptions By Severity",
+            "type": "object"
+          },
+          "exceptions_by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Exceptions By Status",
+            "type": "object"
+          },
+          "exceptions_total": {
+            "title": "Exceptions Total",
+            "type": "integer"
+          },
+          "latency_ms_p50": {
+            "title": "Latency Ms P50",
+            "type": "number"
+          },
+          "latency_ms_p95": {
+            "title": "Latency Ms P95",
+            "type": "number"
+          },
+          "llm_provider": {
+            "title": "Llm Provider",
+            "type": "string"
+          },
+          "proposals_by_source": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Proposals By Source",
+            "type": "object"
+          },
+          "proposals_total": {
+            "title": "Proposals Total",
+            "type": "integer"
+          },
+          "second_approvals_pending": {
+            "title": "Second Approvals Pending",
+            "type": "integer"
+          },
+          "total_completion_tokens": {
+            "title": "Total Completion Tokens",
+            "type": "integer"
+          },
+          "total_prompt_tokens": {
+            "title": "Total Prompt Tokens",
+            "type": "integer"
+          },
+          "total_punches": {
+            "title": "Total Punches",
+            "type": "integer"
+          },
+          "total_retries": {
+            "title": "Total Retries",
+            "type": "integer"
+          },
+          "validator_failures_by_code": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Validator Failures By Code",
+            "type": "object"
+          }
+        },
+        "required": [
+          "llm_provider",
+          "configured_model",
+          "total_punches",
+          "exceptions_total",
+          "exceptions_by_status",
+          "exceptions_by_severity",
+          "proposals_total",
+          "proposals_by_source",
+          "validator_failures_by_code",
+          "total_retries",
+          "escaped_policy_violations",
+          "approvals_total",
+          "second_approvals_pending",
+          "latency_ms_p50",
+          "latency_ms_p95",
+          "total_prompt_tokens",
+          "total_completion_tokens",
+          "audit_chain_length",
+          "audit_chain_valid"
+        ],
+        "title": "MetricsResponse",
+        "type": "object"
+      },
+      "NoChangeParams": {
+        "additionalProperties": false,
+        "properties": {
+          "justification": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Justification",
+            "type": "string"
+          }
+        },
+        "required": [
+          "justification"
+        ],
+        "title": "NoChangeParams",
+        "type": "object"
+      },
+      "PayImpactPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "estimated_gross_pay_delta": {
+            "title": "Estimated Gross Pay Delta",
+            "type": "number"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "high_impact_threshold_hours": {
+            "title": "High Impact Threshold Hours",
+            "type": "number"
+          },
+          "hourly_rate": {
+            "title": "Hourly Rate",
+            "type": "number"
+          },
+          "ot_hours_after": {
+            "title": "Ot Hours After",
+            "type": "number"
+          },
+          "ot_hours_before": {
+            "title": "Ot Hours Before",
+            "type": "number"
+          },
+          "ot_hours_delta": {
+            "title": "Ot Hours Delta",
+            "type": "number"
+          },
+          "projected_weekly_hours_after": {
+            "title": "Projected Weekly Hours After",
+            "type": "number"
+          },
+          "regular_hours_after": {
+            "title": "Regular Hours After",
+            "type": "number"
+          },
+          "regular_hours_before": {
+            "title": "Regular Hours Before",
+            "type": "number"
+          },
+          "regular_hours_delta": {
+            "title": "Regular Hours Delta",
+            "type": "number"
+          },
+          "requires_second_approver": {
+            "title": "Requires Second Approver",
+            "type": "boolean"
+          },
+          "scheduled_net_hours": {
+            "title": "Scheduled Net Hours",
+            "type": "number"
+          },
+          "total_hours_delta": {
+            "title": "Total Hours Delta",
+            "type": "number"
+          }
+        },
+        "required": [
+          "hourly_rate",
+          "regular_hours_before",
+          "ot_hours_before",
+          "regular_hours_after",
+          "ot_hours_after",
+          "regular_hours_delta",
+          "ot_hours_delta",
+          "total_hours_delta",
+          "scheduled_net_hours",
+          "projected_weekly_hours_after",
+          "estimated_gross_pay_delta",
+          "high_impact_threshold_hours",
+          "requires_second_approver",
+          "explanation"
+        ],
+        "title": "PayImpactPreview",
+        "type": "object"
+      },
+      "PolicyDocument": {
+        "additionalProperties": false,
+        "properties": {
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "effective_date": {
+            "title": "Effective Date",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/PolicyParameters"
+          },
+          "policy_id": {
+            "title": "Policy Id",
+            "type": "string"
+          },
+          "rules": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/RulePolicyConfig"
+            },
+            "title": "Rules",
+            "type": "object"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "policy_id",
+          "version",
+          "effective_date",
+          "disclaimer",
+          "parameters",
+          "rules"
+        ],
+        "title": "PolicyDocument",
+        "type": "object"
+      },
+      "PolicyParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "break_after_hours": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 24.0,
+            "title": "Break After Hours",
+            "type": "number"
+          },
+          "dup_punch_minutes": {
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Dup Punch Minutes",
+            "type": "integer"
+          },
+          "grace_minutes": {
+            "maximum": 60.0,
+            "minimum": 0.0,
+            "title": "Grace Minutes",
+            "type": "integer"
+          },
+          "high_impact_ot_hours": {
+            "maximum": 24.0,
+            "minimum": 0.0,
+            "title": "High Impact Ot Hours",
+            "type": "number"
+          },
+          "high_impact_threshold_hours": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 24.0,
+            "title": "High Impact Threshold Hours",
+            "type": "number"
+          },
+          "max_daily_hours": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 24.0,
+            "title": "Max Daily Hours",
+            "type": "number"
+          },
+          "max_punch_correction_minutes": {
+            "maximum": 180.0,
+            "minimum": 1.0,
+            "title": "Max Punch Correction Minutes",
+            "type": "integer"
+          },
+          "min_break_minutes": {
+            "maximum": 120.0,
+            "minimum": 5.0,
+            "title": "Min Break Minutes",
+            "type": "integer"
+          },
+          "min_confidence_threshold": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Min Confidence Threshold",
+            "type": "number"
+          },
+          "min_rest_gap_hours": {
+            "maximum": 24.0,
+            "minimum": 0.0,
+            "title": "Min Rest Gap Hours",
+            "type": "number"
+          },
+          "ot_multiplier": {
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Ot Multiplier",
+            "type": "number"
+          },
+          "weekly_ot_threshold_hours": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 168.0,
+            "title": "Weekly Ot Threshold Hours",
+            "type": "number"
+          }
+        },
+        "required": [
+          "grace_minutes",
+          "dup_punch_minutes",
+          "max_daily_hours",
+          "weekly_ot_threshold_hours",
+          "break_after_hours",
+          "min_break_minutes",
+          "min_rest_gap_hours",
+          "max_punch_correction_minutes",
+          "high_impact_threshold_hours",
+          "high_impact_ot_hours",
+          "min_confidence_threshold",
+          "ot_multiplier"
+        ],
+        "title": "PolicyParameters",
+        "type": "object"
+      },
+      "Proposal": {
+        "additionalProperties": false,
+        "description": "Structured proposal emitted by LLMClient or Fallback generator.",
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/ActionType"
+          },
+          "cited_rule_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cited Rule Ids",
+            "type": "array"
+          },
+          "confidence": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "evidence_punch_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Punch Ids",
+            "type": "array"
+          },
+          "exception_id": {
+            "minLength": 1,
+            "title": "Exception Id",
+            "type": "string"
+          },
+          "needs_human": {
+            "title": "Needs Human",
+            "type": "boolean"
+          },
+          "parameters": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AddMissingPunchParams"
+              },
+              {
+                "$ref": "#/components/schemas/AdjustPunchParams"
+              },
+              {
+                "$ref": "#/components/schemas/InsertBreakParams"
+              },
+              {
+                "$ref": "#/components/schemas/RequestClarificationParams"
+              },
+              {
+                "$ref": "#/components/schemas/FlagForManagerParams"
+              },
+              {
+                "$ref": "#/components/schemas/NoChangeParams"
+              }
+            ],
+            "title": "Parameters"
+          },
+          "rationale": {
+            "description": "Plain-English explanation, maximum 60 words.",
+            "maxLength": 600,
+            "minLength": 3,
+            "title": "Rationale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "exception_id",
+          "action",
+          "parameters",
+          "rationale",
+          "confidence",
+          "needs_human"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
+      "ProposalSource": {
+        "enum": [
+          "AI",
+          "FALLBACK"
+        ],
+        "title": "ProposalSource",
+        "type": "string"
+      },
+      "ProposeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "demo_fault_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional demo-only fault injection (e.g. 'bad_proposal_fallback') to showcase validator rejection -> retry -> deterministic fallback live.",
+            "title": "Demo Fault Mode"
+          },
+          "force_regenerate": {
+            "default": false,
+            "title": "Force Regenerate",
+            "type": "boolean"
+          }
+        },
+        "title": "ProposeRequest",
+        "type": "object"
+      },
+      "PunchCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "employee_id": {
+            "maxLength": 32,
+            "minLength": 2,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "punch_type": {
+            "$ref": "#/components/schemas/PunchType"
+          },
+          "timestamp": {
+            "description": "ISO-8601 local timestamp (e.g. 2026-11-04T17:02:00)",
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "work_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional shift anchor date YYYY-MM-DD; auto-resolved across overnight shifts when omitted",
+            "title": "Work Date"
+          }
+        },
+        "required": [
+          "employee_id",
+          "punch_type",
+          "timestamp"
+        ],
+        "title": "PunchCreateRequest",
+        "type": "object"
+      },
+      "PunchIngestResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "detected_exceptions": {
+            "items": {
+              "$ref": "#/components/schemas/ExceptionSummary"
+            },
+            "title": "Detected Exceptions",
+            "type": "array"
+          },
+          "punch": {
+            "$ref": "#/components/schemas/PunchRecord"
+          },
+          "resolved_exception_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Resolved Exception Ids",
+            "type": "array"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "punch",
+          "detected_exceptions",
+          "trace_id"
+        ],
+        "title": "PunchIngestResponse",
+        "type": "object"
+      },
+      "PunchRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "employee_id": {
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "is_superseded": {
+            "default": false,
+            "title": "Is Superseded",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "punch_id": {
+            "title": "Punch Id",
+            "type": "string"
+          },
+          "punch_type": {
+            "$ref": "#/components/schemas/PunchType"
+          },
+          "source": {
+            "default": "CLOCK_TERMINAL",
+            "title": "Source",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "ISO-8601 local timestamp",
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "work_date": {
+            "description": "Logical shift anchor date (YYYY-MM-DD)",
+            "title": "Work Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "punch_id",
+          "employee_id",
+          "work_date",
+          "punch_type",
+          "timestamp"
+        ],
+        "title": "PunchRecord",
+        "type": "object"
+      },
+      "PunchType": {
+        "enum": [
+          "IN",
+          "OUT",
+          "BREAK_START",
+          "BREAK_END"
+        ],
+        "title": "PunchType",
+        "type": "string"
+      },
+      "RequestClarificationParams": {
+        "additionalProperties": false,
+        "properties": {
+          "question_for_employee": {
+            "maxLength": 300,
+            "minLength": 5,
+            "title": "Question For Employee",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_for_employee"
+        ],
+        "title": "RequestClarificationParams",
+        "type": "object"
+      },
+      "RulePolicyConfig": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_actions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowed Actions",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parameter_keys": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Parameter Keys",
+            "type": "array"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "severity",
+          "description",
+          "allowed_actions"
+        ],
+        "title": "RulePolicyConfig",
+        "type": "object"
+      },
+      "Severity": {
+        "enum": [
+          "CRITICAL",
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ],
+        "title": "Severity",
+        "type": "string"
+      },
+      "ShiftRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "employee_id": {
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "scheduled_break_minutes": {
+            "default": 30,
+            "minimum": 0.0,
+            "title": "Scheduled Break Minutes",
+            "type": "integer"
+          },
+          "scheduled_end": {
+            "description": "ISO-8601 local timestamp (may cross midnight)",
+            "title": "Scheduled End",
+            "type": "string"
+          },
+          "scheduled_start": {
+            "description": "ISO-8601 local timestamp",
+            "title": "Scheduled Start",
+            "type": "string"
+          },
+          "shift_id": {
+            "title": "Shift Id",
+            "type": "string"
+          },
+          "work_date": {
+            "description": "Logical shift anchor date (YYYY-MM-DD)",
+            "title": "Work Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "shift_id",
+          "employee_id",
+          "work_date",
+          "scheduled_start",
+          "scheduled_end"
+        ],
+        "title": "ShiftRecord",
+        "type": "object"
+      },
+      "StoredProposalView": {
+        "additionalProperties": false,
+        "properties": {
+          "all_blocking_passed": {
+            "title": "All Blocking Passed",
+            "type": "boolean"
+          },
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "completion_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completion Tokens"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "number"
+          },
+          "model_name": {
+            "title": "Model Name",
+            "type": "string"
+          },
+          "pay_impact": {
+            "$ref": "#/components/schemas/PayImpactPreview"
+          },
+          "prompt_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Tokens"
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/Proposal"
+          },
+          "proposal_id": {
+            "title": "Proposal Id",
+            "type": "string"
+          },
+          "requires_second_approver": {
+            "title": "Requires Second Approver",
+            "type": "boolean"
+          },
+          "retry_errors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Retry Errors",
+            "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ProposalSource"
+          },
+          "validator_checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidatorCheckItem"
+            },
+            "title": "Validator Checks",
+            "type": "array"
+          },
+          "warning_banner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warning Banner"
+          }
+        },
+        "required": [
+          "proposal_id",
+          "proposal",
+          "source",
+          "model_name",
+          "attempts",
+          "latency_ms",
+          "validator_checks",
+          "all_blocking_passed",
+          "requires_second_approver",
+          "pay_impact",
+          "created_at"
+        ],
+        "title": "StoredProposalView",
+        "type": "object"
+      },
+      "TriggeredRuleDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          },
+          "evidence_punch_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Punch Ids",
+            "type": "array"
+          },
+          "evidence_summary": {
+            "title": "Evidence Summary",
+            "type": "string"
+          },
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "rule_name": {
+            "title": "Rule Name",
+            "type": "string"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          }
+        },
+        "required": [
+          "rule_id",
+          "rule_name",
+          "severity",
+          "description",
+          "evidence_punch_ids",
+          "evidence_summary"
+        ],
+        "title": "TriggeredRuleDetail",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "ValidatorCheckItem": {
+        "additionalProperties": false,
+        "properties": {
+          "blocking": {
+            "description": "True for safety invariants V1-V6; False for routing checks V7-V8",
+            "title": "Blocking",
+            "type": "boolean"
+          },
+          "check_id": {
+            "description": "V1 through V8",
+            "title": "Check Id",
+            "type": "string"
+          },
+          "details": {
+            "title": "Details",
+            "type": "string"
+          },
+          "failure_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Code"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "check_id",
+          "name",
+          "passed",
+          "blocking",
+          "details"
+        ],
+        "title": "ValidatorCheckItem",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Governed AI agent prototype for resolving timecard exceptions before payroll cutoff. The AI only proposes, deterministic Python verifies (V1-V8), a human approves, and every event is recorded in a SHA-256 hash-chained audit ledger.",
+    "title": "TimeGuard Governed Payroll Exception API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/audit": {
+      "get": {
+        "operationId": "get_audit_log_audit_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Audit Log",
+        "tags": [
+          "audit"
+        ]
+      }
+    },
+    "/audit/verify": {
+      "get": {
+        "operationId": "verify_audit_audit_verify_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditVerifyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Verify Audit",
+        "tags": [
+          "audit"
+        ]
+      }
+    },
+    "/demo/reset": {
+      "post": {
+        "description": "Reset and re-seed demo database to pristine verified state.",
+        "operationId": "demo_reset_database_demo_reset_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Demo Reset Database Demo Reset Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Demo Reset Database",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
+    "/demo/tamper-audit": {
+      "post": {
+        "description": "Demo-only helper mirroring `scripts/tamper_audit.py` so tamper detection can be shown in-browser.",
+        "operationId": "demo_tamper_audit_row_demo_tamper_audit_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Demo Tamper Audit Row Demo Tamper Audit Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Demo Tamper Audit Row",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
+    "/employees": {
+      "get": {
+        "operationId": "get_employees_employees_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EmployeeRecord"
+                  },
+                  "title": "Response Get Employees Employees Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Employees",
+        "tags": [
+          "timecards"
+        ]
+      }
+    },
+    "/exceptions": {
+      "get": {
+        "operationId": "list_exceptions_exceptions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "severity",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severity"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Exceptions",
+        "tags": [
+          "exceptions"
+        ]
+      }
+    },
+    "/exceptions/bulk-decision": {
+      "post": {
+        "operationId": "bulk_approve_exceptions_exceptions_bulk_decision_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Actor-Role",
+            "required": false,
+            "schema": {
+              "default": "manager",
+              "title": "X-Actor-Role",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Actor-Id",
+            "required": false,
+            "schema": {
+              "default": "MGR-01",
+              "title": "X-Actor-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDecisionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkDecisionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Bulk Approve Exceptions",
+        "tags": [
+          "exceptions"
+        ]
+      }
+    },
+    "/exceptions/{id}": {
+      "get": {
+        "operationId": "get_exception_exceptions__id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Exception",
+        "tags": [
+          "exceptions"
+        ]
+      }
+    },
+    "/exceptions/{id}/decision": {
+      "post": {
+        "operationId": "submit_exception_decision_exceptions__id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Actor-Role",
+            "required": false,
+            "schema": {
+              "default": "manager",
+              "title": "X-Actor-Role",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Actor-Id",
+            "required": false,
+            "schema": {
+              "default": "MGR-01",
+              "title": "X-Actor-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Exception Decision",
+        "tags": [
+          "exceptions"
+        ]
+      }
+    },
+    "/exceptions/{id}/propose": {
+      "post": {
+        "operationId": "propose_exception_fix_exceptions__id__propose_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Actor-Role",
+            "required": false,
+            "schema": {
+              "default": "manager",
+              "title": "X-Actor-Role",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Actor-Id",
+            "required": false,
+            "schema": {
+              "default": "MGR-01",
+              "title": "X-Actor-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ProposeRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Propose Exception Fix",
+        "tags": [
+          "exceptions"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Health Check Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health Check",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/metrics": {
+      "get": {
+        "operationId": "get_metrics_metrics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Metrics",
+        "tags": [
+          "observability"
+        ]
+      }
+    },
+    "/policy": {
+      "get": {
+        "operationId": "get_policy_config_policy_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyDocument"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Policy Config",
+        "tags": [
+          "policy"
+        ]
+      }
+    },
+    "/punches": {
+      "post": {
+        "operationId": "ingest_punch_punches_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Actor-Role",
+            "required": false,
+            "schema": {
+              "default": "manager",
+              "title": "X-Actor-Role",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Actor-Id",
+            "required": false,
+            "schema": {
+              "default": "MGR-01",
+              "title": "X-Actor-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PunchCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PunchIngestResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ingest Punch",
+        "tags": [
+          "punches"
+        ]
+      }
+    }
+  }
+}

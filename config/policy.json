@@ -1,0 +1,126 @@
+{
+  "policy_id": "POL-MOCK-RETAIL-2026-V1",
+  "version": "1.0.0",
+  "effective_date": "2026-01-01",
+  "disclaimer": "Illustrative mock time-and-attendance policy for hackathon demonstration only. Not legal or payroll compliance advice.",
+  "parameters": {
+    "grace_minutes": 7,
+    "dup_punch_minutes": 3,
+    "max_daily_hours": 8.0,
+    "weekly_ot_threshold_hours": 40.0,
+    "break_after_hours": 6.0,
+    "min_break_minutes": 30,
+    "min_rest_gap_hours": 10.0,
+    "max_punch_correction_minutes": 15,
+    "high_impact_threshold_hours": 8.0,
+    "high_impact_ot_hours": 1.5,
+    "min_confidence_threshold": 0.6,
+    "ot_multiplier": 1.5
+  },
+  "rules": {
+    "R-MISSED-OUT": {
+      "id": "R-MISSED-OUT",
+      "name": "Missed Clock-Out Punch",
+      "severity": "HIGH",
+      "description": "An IN punch was recorded without a matching OUT punch after shift completion (grace_minutes past scheduled end). Payable hours cannot be finalised until closed.",
+      "parameter_keys": ["grace_minutes", "max_punch_correction_minutes"],
+      "allowed_actions": [
+        "ADD_MISSING_PUNCH",
+        "REQUEST_EMPLOYEE_CLARIFICATION",
+        "FLAG_FOR_MANAGER"
+      ]
+    },
+    "R-MISSED-IN": {
+      "id": "R-MISSED-IN",
+      "name": "Missed Clock-In Punch",
+      "severity": "HIGH",
+      "description": "An OUT or break punch was recorded without a preceding IN punch for the shift window.",
+      "parameter_keys": ["grace_minutes", "max_punch_correction_minutes"],
+      "allowed_actions": [
+        "ADD_MISSING_PUNCH",
+        "REQUEST_EMPLOYEE_CLARIFICATION",
+        "FLAG_FOR_MANAGER"
+      ]
+    },
+    "R-DUP-PUNCH": {
+      "id": "R-DUP-PUNCH",
+      "name": "Duplicate Badge Punch",
+      "severity": "LOW",
+      "description": "Two consecutive punches of the same type occurred within dup_punch_minutes (e.g., accidental double badge tap at clock terminal).",
+      "parameter_keys": ["dup_punch_minutes", "max_punch_correction_minutes"],
+      "allowed_actions": [
+        "ADJUST_PUNCH",
+        "REQUEST_EMPLOYEE_CLARIFICATION",
+        "FLAG_FOR_MANAGER"
+      ]
+    },
+    "R-OT-DAILY": {
+      "id": "R-OT-DAILY",
+      "name": "Daily Overtime Threshold Exceeded",
+      "severity": "MEDIUM",
+      "description": "Net worked hours on a single shift/workday exceed max_daily_hours. Worked hours must never be shaved automatically; requires manager review.",
+      "parameter_keys": ["max_daily_hours", "high_impact_ot_hours"],
+      "allowed_actions": [
+        "FLAG_FOR_MANAGER",
+        "REQUEST_EMPLOYEE_CLARIFICATION"
+      ]
+    },
+    "R-OT-WEEKLY-RISK": {
+      "id": "R-OT-WEEKLY-RISK",
+      "name": "Weekly Overtime Projection Risk",
+      "severity": "MEDIUM",
+      "description": "Actual worked hours to date plus remaining scheduled hours in the payroll week exceed weekly_ot_threshold_hours.",
+      "parameter_keys": ["weekly_ot_threshold_hours", "high_impact_ot_hours"],
+      "allowed_actions": [
+        "FLAG_FOR_MANAGER",
+        "REQUEST_EMPLOYEE_CLARIFICATION"
+      ]
+    },
+    "R-BREAK-MISSING": {
+      "id": "R-BREAK-MISSING",
+      "name": "Meal Break Missing or Short",
+      "severity": "HIGH",
+      "description": "Net shift work exceeded break_after_hours without at least min_break_minutes of recorded unpaid meal break.",
+      "parameter_keys": ["break_after_hours", "min_break_minutes", "max_punch_correction_minutes"],
+      "allowed_actions": [
+        "INSERT_BREAK",
+        "REQUEST_EMPLOYEE_CLARIFICATION",
+        "FLAG_FOR_MANAGER"
+      ]
+    },
+    "R-SCHED-CONFLICT": {
+      "id": "R-SCHED-CONFLICT",
+      "name": "Overlapping or Double-Booked Shifts",
+      "severity": "CRITICAL",
+      "description": "Two scheduled shifts for the same employee overlap in time. Requires manager schedule reconciliation before payroll.",
+      "parameter_keys": [],
+      "allowed_actions": [
+        "FLAG_FOR_MANAGER",
+        "REQUEST_EMPLOYEE_CLARIFICATION"
+      ]
+    },
+    "R-UNAUTH-EARLY-LATE": {
+      "id": "R-UNAUTH-EARLY-LATE",
+      "name": "Unauthorised Early or Late Punch",
+      "severity": "LOW",
+      "description": "Clock-in or clock-out deviates from scheduled shift start/end by strictly more than grace_minutes.",
+      "parameter_keys": ["grace_minutes", "max_punch_correction_minutes"],
+      "allowed_actions": [
+        "ADJUST_PUNCH",
+        "REQUEST_EMPLOYEE_CLARIFICATION",
+        "FLAG_FOR_MANAGER"
+      ]
+    },
+    "R-REST-GAP": {
+      "id": "R-REST-GAP",
+      "name": "Insufficient Rest Period Between Shifts",
+      "severity": "CRITICAL",
+      "description": "Elapsed rest between the previous shift's clock-out and current shift's clock-in is strictly less than min_rest_gap_hours (clopening breach).",
+      "parameter_keys": ["min_rest_gap_hours"],
+      "allowed_actions": [
+        "FLAG_FOR_MANAGER",
+        "REQUEST_EMPLOYEE_CLARIFICATION"
+      ]
+    }
+  }
+}

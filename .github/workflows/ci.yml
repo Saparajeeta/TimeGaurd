@@ -1,0 +1,58 @@
+name: TimeGuard CI
+
+on:
+  push:
+    branches: ["*"]
+  pull_request:
+
+jobs:
+  backend-and-eval:
+    name: Lint, Unit/Property Tests, OpenAPI Drift & MockLLM Eval
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Lint Python code (Ruff)
+        working-directory: backend
+        run: ruff check app tests
+
+      - name: Check OpenAPI & Proposal JSON Schema drift
+        run: python scripts/export_openapi.py --check
+
+      - name: Run pytest suite (rules, boundaries, overnight, V1-V8, injection, audit, property tests)
+        working-directory: backend
+        run: pytest -v
+
+      - name: Run 60-case evaluation suite on MockLLM (fails if escaped violations > 0)
+        run: python scripts/eval.py --provider mock
+
+  frontend-build:
+    name: Frontend TypeScript & Vite Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install & build React TypeScript UI
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build

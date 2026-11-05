@@ -1,0 +1,17 @@
+# TimeGuard — Engineering Guardrails (.cursorrules / CLAUDE.md)
+
+## Product Summary
+TimeGuard is a governed AI agent prototype for resolving timecard exceptions before payroll cutoff (Dayforce AI Innovation Challenge — Use Case 5: Time & Attendance).
+- The AI **ONLY PROPOSES** (`Proposal` JSON).
+- Deterministic Python code **VERIFIES** (`Rules Engine` + `Validator Harness V1–V8` + `Simulate-Then-Verify`).
+- A human manager or payroll admin **APPROVES** (`Approval Gate`, with two-person approval above pay-impact threshold).
+- Every event is recorded in an append-only, SHA-256 **hash-chained audit ledger**.
+
+## Non-Negotiable Invariants
+1. **Local open-weight LLM only** via Ollama (`qwen2.5:7b-instruct` default, `llama3.1:8b` alternative) behind `LLMClient` (`OllamaClient` + deterministic `MockLLMClient`).
+2. **Zero direct side effects by LLM**: The LLM never writes to SQLite, never computes pay deltas, and never decides policy compliance.
+3. **No auto-apply path**: No code path may mutate an official timecard without an authenticated human `manager` or `payroll_admin` approval decision.
+4. **PII minimisation**: Send pseudonymous `employee_id` only — NEVER employee names — to the LLM. Never log raw employee notes (log SHA-256 hashes only).
+5. **Prompt injection defence in depth**: Wrap employee free-text notes in `<untrusted_employee_note>` delimiters and enforce deterministic validator checks `V1–V8`. Prompt instructions alone are never trusted as a security boundary.
+6. **Zero fabricated metrics**: Never hardcode evaluation results or invent model numbers. Always generate `reports/eval_report.md` from `scripts/eval.py`.
+7. **Frozen OpenAPI contract**: Keep `openapi.json` committed and checked for drift in CI.

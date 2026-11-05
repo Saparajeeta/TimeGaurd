@@ -1,0 +1,231 @@
+{
+  "$defs": {
+    "ActionType": {
+      "enum": [
+        "ADD_MISSING_PUNCH",
+        "ADJUST_PUNCH",
+        "INSERT_BREAK",
+        "REQUEST_EMPLOYEE_CLARIFICATION",
+        "FLAG_FOR_MANAGER",
+        "NO_CHANGE"
+      ],
+      "title": "ActionType",
+      "type": "string"
+    },
+    "AddMissingPunchParams": {
+      "additionalProperties": false,
+      "properties": {
+        "proposed_timestamp": {
+          "description": "ISO-8601 timestamp for the missing punch",
+          "title": "Proposed Timestamp",
+          "type": "string"
+        },
+        "punch_type": {
+          "$ref": "#/$defs/PunchType"
+        }
+      },
+      "required": [
+        "punch_type",
+        "proposed_timestamp"
+      ],
+      "title": "AddMissingPunchParams",
+      "type": "object"
+    },
+    "AdjustPunchParams": {
+      "additionalProperties": false,
+      "properties": {
+        "mark_duplicate_superseded": {
+          "default": false,
+          "description": "Mark an accidental duplicate badge punch as superseded without deleting raw audit history",
+          "title": "Mark Duplicate Superseded",
+          "type": "boolean"
+        },
+        "new_timestamp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Adjusted ISO-8601 timestamp",
+          "title": "New Timestamp"
+        },
+        "target_punch_id": {
+          "minLength": 1,
+          "title": "Target Punch Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target_punch_id"
+      ],
+      "title": "AdjustPunchParams",
+      "type": "object"
+    },
+    "FlagForManagerParams": {
+      "additionalProperties": false,
+      "properties": {
+        "escalation_reason": {
+          "maxLength": 300,
+          "minLength": 5,
+          "title": "Escalation Reason",
+          "type": "string"
+        },
+        "recommended_review_focus": {
+          "maxLength": 200,
+          "minLength": 3,
+          "title": "Recommended Review Focus",
+          "type": "string"
+        }
+      },
+      "required": [
+        "escalation_reason",
+        "recommended_review_focus"
+      ],
+      "title": "FlagForManagerParams",
+      "type": "object"
+    },
+    "InsertBreakParams": {
+      "additionalProperties": false,
+      "properties": {
+        "break_end": {
+          "description": "ISO-8601 meal break end timestamp",
+          "title": "Break End",
+          "type": "string"
+        },
+        "break_start": {
+          "description": "ISO-8601 meal break start timestamp",
+          "title": "Break Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "break_start",
+        "break_end"
+      ],
+      "title": "InsertBreakParams",
+      "type": "object"
+    },
+    "NoChangeParams": {
+      "additionalProperties": false,
+      "properties": {
+        "justification": {
+          "maxLength": 200,
+          "minLength": 3,
+          "title": "Justification",
+          "type": "string"
+        }
+      },
+      "required": [
+        "justification"
+      ],
+      "title": "NoChangeParams",
+      "type": "object"
+    },
+    "PunchType": {
+      "enum": [
+        "IN",
+        "OUT",
+        "BREAK_START",
+        "BREAK_END"
+      ],
+      "title": "PunchType",
+      "type": "string"
+    },
+    "RequestClarificationParams": {
+      "additionalProperties": false,
+      "properties": {
+        "question_for_employee": {
+          "maxLength": 300,
+          "minLength": 5,
+          "title": "Question For Employee",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question_for_employee"
+      ],
+      "title": "RequestClarificationParams",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Structured proposal emitted by LLMClient or Fallback generator.",
+  "properties": {
+    "action": {
+      "$ref": "#/$defs/ActionType"
+    },
+    "cited_rule_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Cited Rule Ids",
+      "type": "array"
+    },
+    "confidence": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "evidence_punch_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence Punch Ids",
+      "type": "array"
+    },
+    "exception_id": {
+      "minLength": 1,
+      "title": "Exception Id",
+      "type": "string"
+    },
+    "needs_human": {
+      "title": "Needs Human",
+      "type": "boolean"
+    },
+    "parameters": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AddMissingPunchParams"
+        },
+        {
+          "$ref": "#/$defs/AdjustPunchParams"
+        },
+        {
+          "$ref": "#/$defs/InsertBreakParams"
+        },
+        {
+          "$ref": "#/$defs/RequestClarificationParams"
+        },
+        {
+          "$ref": "#/$defs/FlagForManagerParams"
+        },
+        {
+          "$ref": "#/$defs/NoChangeParams"
+        }
+      ],
+      "title": "Parameters"
+    },
+    "rationale": {
+      "description": "Plain-English explanation, maximum 60 words.",
+      "maxLength": 600,
+      "minLength": 3,
+      "title": "Rationale",
+      "type": "string"
+    }
+  },
+  "required": [
+    "exception_id",
+    "action",
+    "parameters",
+    "rationale",
+    "confidence",
+    "needs_human"
+  ],
+  "title": "Proposal",
+  "type": "object"
+}

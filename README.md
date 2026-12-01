@@ -1,20 +1,18 @@
 # TimeGuard — Governed AI Timecard Exception Resolution
 
-> **Dayforce AI Innovation Challenge — Use Case 5 (Time & Attendance)**  
 > **One-liner:** A governed AI agent that resolves timecard exceptions before payroll cutoff. **The AI only PROPOSES, deterministic code VERIFIES, a human manager APPROVES, and every event is cryptographically AUDITED.**
 
-- **Demo Video:** `[Link to 10-minute demo recording — insert before final submission]`
 - **Status:** Working end-to-end hackathon prototype on synthetic mock data (not a production payroll system or legal compliance advice).
 
 ---
 
-## 1. Problem & Dayforce Context
+## 1. Problem & Context
 
 Near payroll cutoff, frontline managers and payroll administrators spend hours manually chasing missed clock-outs, duplicate badge taps, unrecorded meal breaks, and unapproved overtime across dozens of hourly workers. Rushed manual fixes create two failure modes:
 1. **Payroll leakage & compliance risk** (accidental overtime errors, missed meal/rest breaches, or undocumented edits).
 2. **Unsafe AI automation risk** if an unconstrained LLM agent is allowed to edit punches or calculate wages directly.
 
-Dayforce unifies HR, Time & Attendance, and continuous pay calculation in a single database so anomalies surface continuously before payroll runs. **TimeGuard** demonstrates how an open-weight AI agent can operate **safely** inside that continuous pre-payroll model:
+Company unifies HR, Time & Attendance, and continuous pay calculation in a single database so anomalies surface continuously before payroll runs. **TimeGuard** demonstrates how an open-weight AI agent can operate **safely** inside that continuous pre-payroll model:
 - **Event-driven continuous detection** on every `POST /punches` event (not end-of-period batch).
 - **Policy-as-code** (`config/policy.json`) across 9 configurable time-and-attendance rules, including overnight shifts and midnight day boundaries.
 - **Strict capability firewall:** Local open-weight LLM (`qwen2.5:7b-instruct` via Ollama, or deterministic `MockLLMClient` in CI) **only emits a typed `Proposal` JSON**. It never touches SQLite, never computes pay, and never receives employee names.
